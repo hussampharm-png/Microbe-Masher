@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ANTIBIOTIC AVENGERS — Microbe Masher</title>
+<title>ANTIBIOTIC AVENGERS — Microbe Masher (Open Edition)</title>
 <style>
   :root{
     --ink:#0a1230;
@@ -75,6 +75,7 @@
     box-shadow:0 3px 0 #000;}
   .iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #000;}
   .iconbtn.muted{background:#888;color:#222;}
+  .iconbtn.active{background:var(--green);color:#042;}
 
   /* ---------- playfield ---------- */
   #field{position:relative;flex:1;z-index:1;overflow:hidden;}
@@ -222,11 +223,45 @@
   .how li{margin:5px 0;}
   .disc{font-size:11px;color:#9fb0e0;margin-top:12px;line-height:1.4;}
   .credit{font-size:10.5px;color:#7e8fc4;margin-top:10px;line-height:1.4;}
-  #gatePass{width:100%;font-size:18px;padding:11px 12px;border:4px solid #000;border-radius:12px;
-    background:#0a1538;color:#fff;text-align:center;letter-spacing:3px;font-weight:800;
-    box-shadow:inset 0 2px 0 #0006;margin:6px 0 4px;}
-  #gatePass:focus{outline:none;border-color:var(--yellow);}
+  #gateKey,#adminPass{width:100%;font-size:17px;padding:11px 12px;border:4px solid #000;border-radius:12px;
+    background:#0a1538;color:#fff;text-align:center;letter-spacing:2px;font-weight:800;
+    box-shadow:inset 0 2px 0 #0006;margin:6px 0 4px;text-transform:uppercase;}
+  #adminPass{text-transform:none;letter-spacing:1px;}
+  #gateKey:focus,#adminPass:focus{outline:none;border-color:var(--yellow);}
   .gate-err{display:none;color:#ff5d6c;font-weight:800;font-size:13px;margin:4px 0;}
+  /* admin panel */
+  .adm-field{text-align:left;margin:10px 0;}
+  .adm-field>label{display:block;font-family:Impact,sans-serif;font-size:12px;color:#9fb4ff;
+    letter-spacing:1px;margin-bottom:5px;}
+  .adm-field input[type=text]{width:100%;font-size:15px;padding:9px 11px;border:3px solid #000;
+    border-radius:10px;background:#0a1538;color:#fff;font-weight:700;}
+  .adm-field input:focus{outline:none;border-color:var(--cyan);}
+  .dur-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .durbtn{font-family:Impact,sans-serif;font-size:13px;color:#fff;background:#16245a;border:3px solid #000;
+    border-radius:10px;padding:8px 4px;cursor:pointer;box-shadow:0 3px 0 #000;}
+  .durbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #000;}
+  .durbtn.sel{background:var(--yellow);color:#000;}
+  .dur-custom{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:#cdd8ff;font-weight:700;}
+  .dur-custom input{width:70px;font-size:15px;padding:7px 8px;border:3px solid #000;border-radius:9px;
+    background:#0a1538;color:#fff;font-weight:800;text-align:center;}
+  .gen-out{background:#06122f;border:3px dashed var(--yellow);border-radius:12px;padding:12px;margin-top:12px;}
+  .gen-key{font-family:"Courier New",monospace;font-size:19px;font-weight:800;color:var(--yellow);
+    letter-spacing:1px;word-break:break-all;}
+  .gen-meta{font-size:12px;color:#cdd8ff;margin:6px 0 8px;}
+  .key-list{max-height:30vh;overflow:auto;text-align:left;}
+  .key-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#0a1538;
+    border:2px solid #000;border-radius:9px;padding:6px 9px;margin-bottom:5px;font-size:11.5px;}
+  .key-row.expired{opacity:.5;}
+  .key-row.revoked{opacity:.45;text-decoration:line-through;}
+  .key-row code{font-family:"Courier New",monospace;color:var(--cyan);font-weight:700;}
+  .key-row small{display:block;color:#8fa0d0;}
+  .key-acts{display:flex;gap:5px;align-items:center;}
+  .key-row button{font-family:Impact,sans-serif;font-size:10px;color:#fff;background:var(--red);
+    border:2px solid #000;border-radius:7px;padding:3px 8px;cursor:pointer;}
+  .key-row button.cp{background:var(--cyan);}
+  .key-empty{color:#9fb0e0;font-size:12px;padding:6px 2px;}
+  .sub-status{font-size:12px;font-weight:800;color:var(--green);margin:8px 0 2px;}
+  .sub-status.warn{color:var(--amber);}
   .gate-err.show{display:block;}
   .shake{animation:shake .35s;}
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}
@@ -302,21 +337,8 @@
     <div id="arsenal"></div>
   </div>
 
-  <!-- ACCESS GATE -->
-  <div class="overlay show" id="gateScreen" style="z-index:40">
-    <div class="card" style="max-width:380px">
-      <div class="title" style="font-size:30px">🔒 STAFF ACCESS</div>
-      <div class="subtitle">Enter the access code to launch Microbe Masher.</div>
-      <input id="gatePass" type="password" autocomplete="off" autocapitalize="off"
-             spellcheck="false" placeholder="Access code">
-      <div id="gateErr" class="gate-err">Incorrect code — try again.</div>
-      <button class="btn" id="gateBtn">▶ UNLOCK</button>
-      <div class="credit" id="gateCredit"></div>
-    </div>
-  </div>
-
   <!-- START overlay -->
-  <div class="overlay" id="startScreen">
+  <div class="overlay show" id="startScreen">
     <div class="card">
       <div class="title">ANTIBIOTIC<br>AVENGERS</div>
       <div class="subtitle">Microbe Masher — pick the right drug, smash the bug!</div>
@@ -327,8 +349,8 @@
         <li>⚠️ Wrong drug → it turns <b>RESISTANT</b> and keeps coming!</li>
         <li>💡 Stuck? Spend a <b>Hint</b> to light up the effective drugs.</li>
         <li>❤️ Don't let bugs reach the patient — you lose a life each time.</li>
-        <li>☠️ Later waves unleash <b>MDROs</b> (VRE, ESBL, CRE, MDR-Pseudomonas) ringed in red — first-line drugs bounce off. Escalate to last-line agents: <b>meropenem, colistin, daptomycin</b>.</li>
-        <li>🔊 Bugs yelp <b>"Ouch!"</b> as they die — and let out a raspy laugh when they resist. Keep your sound on!</li>
+        <li>☠️ Later waves unleash <b>MDROs</b> (VRE, ESBL, CRE/KPC, DTR-Pseudomonas) ringed in red — first-line drugs bounce off. Escalate to the right agent: <b>meropenem, ceftazidime-avibactam, ceftolozane-tazobactam, linezolid, daptomycin</b>.</li>
+        <li>🔊 Bugs go <b>"Ouch!"</b> with a splat when they die, a <b>sad trombone</b> + raspy laugh when they resist, and a slide-whistle when one slips through. Keep your sound on!</li>
         <li>🐢🐇 Use the <b>speed regulator</b> above the arsenal to slow microbes down or crank up the challenge.</li>
       </ul>
       <div class="legend">
@@ -348,7 +370,7 @@
         <button class="btn alt small" id="codexBtn">📖 BUG CODEX</button>
         <button class="btn alt small" id="startScores">🏆 SCORES</button>
       </div>
-      <div class="disc">Educational game — clinical content is simplified for learning and is <b>not</b> a prescribing reference. Always verify against your local antibiogram and guidelines.</div>
+      <div class="disc">Educational game — clinical content is simplified for learning and aligned to IDSA / GLASS concepts, but is <b>not</b> a prescribing reference. Always verify against your local antibiogram and guidelines.</div>
       <div class="credit" id="creditLine"></div>
     </div>
   </div>
@@ -436,8 +458,12 @@
     {id:"doxy", abbr:"DOX", name:"Doxycycline",    cls:"Tetracycline",      color:"#c9a227"},
     {id:"metro",abbr:"MTZ", name:"Metronidazole",  cls:"Nitroimidazole",    color:"#b5651d"},
     {id:"nitro",abbr:"NIT", name:"Nitrofurantoin", cls:"Nitrofuran",        color:"#e0a458"},
+    {id:"sxt",  abbr:"SXT", name:"TMP-SMX",         cls:"Folate inhibitor",  color:"#43aa8b"},
     {id:"dapto",abbr:"DAP", name:"Daptomycin",     cls:"Lipopeptide",       color:"#c71585"},
-    {id:"colis",abbr:"COL", name:"Colistin",       cls:"Polymyxin·last-line",color:"#6c757d"}
+    {id:"fidax",abbr:"FDX", name:"Fidaxomicin",    cls:"Macrocyclic·C.diff",color:"#ff477e"},
+    {id:"tol",  abbr:"C/T", name:"Ceftolozane-tazo",cls:"Anti-pseudo BL/BLI",color:"#4361ee"},
+    {id:"czavi",abbr:"CZA", name:"Ceftazidime-avi",cls:"BL/BLI·MDR-GNR",    color:"#3a0ca3"},
+    {id:"colis",abbr:"COL", name:"Colistin",       cls:"Polymyxin·reserve", color:"#6c757d"}
   ];
   const DRUG = {}; ARSENAL.forEach(d=>DRUG[d.id]=d);
 
@@ -448,8 +474,8 @@
       fact:"<b>MSSA:</b> a β-lactam such as cefazolin is preferred over vancomycin for susceptible strains."},
     {id:"mrsa", abbr:"MRSA", name:"Staph aureus (MRSA)", gram:"pos",
       clue:"Gram-positive <b>clusters</b>, methicillin-<b>resistant</b> — β-lactams will fail.",
-      eff:["vanco","line"],
-      fact:"<b>MRSA</b> carries mecA (PBP2a) → resistant to all standard β-lactams. Use vancomycin or linezolid."},
+      eff:["vanco","line","dapto","sxt"],
+      fact:"<b>MRSA</b> carries mecA (PBP2a) → all standard β-lactams fail. Vancomycin or linezolid first-line; daptomycin for bacteraemia/endocarditis (NOT pneumonia — surfactant inactivates it); TMP-SMX or doxycycline for skin/soft-tissue."},
     {id:"spneu", abbr:"S.pneu", name:"Strep pneumoniae", gram:"pos",
       clue:"Gram-positive <b>diplococci</b>, lancet-shaped — pneumonia / meningitis.",
       eff:["amox","cftri"],
@@ -460,8 +486,8 @@
       fact:"<b>Enterococci</b> are intrinsically resistant to ALL cephalosporins. Use ampicillin/amoxicillin or vancomycin."},
     {id:"ecoli", abbr:"E.coli", name:"Escherichia coli", gram:"neg",
       clue:"Gram-<b>negative rod</b>, lactose-fermenter — common UTI & bacteraemia.",
-      eff:["cftri","cipro","nitro","mero"],
-      fact:"<b>E. coli:</b> ceftriaxone or a fluoroquinolone for systemic infection; nitrofurantoin for simple cystitis."},
+      eff:["cftri","cipro","nitro","sxt","mero"],
+      fact:"<b>E. coli:</b> ceftriaxone or a fluoroquinolone for systemic infection; nitrofurantoin or TMP-SMX for simple cystitis (check local resistance — a GLASS priority pathogen)."},
     {id:"kleb", abbr:"Kleb", name:"Klebsiella pneumoniae", gram:"neg",
       clue:"Gram-negative rod, mucoid capsule — intrinsically <b>ampicillin-resistant</b>.",
       eff:["cftri","mero","cipro"],
@@ -478,10 +504,14 @@
       clue:"Gram-negative <b>diplococci</b> — meningitis with purpuric rash.",
       eff:["cftri","amox"],
       fact:"<b>N. meningitidis:</b> ceftriaxone empirically; penicillin/amoxicillin if proven susceptible."},
+    {id:"ngono", abbr:"N.gon", name:"Neisseria gonorrhoeae", gram:"neg",
+      clue:"Gram-negative <b>diplococci</b> inside neutrophils — a GLASS priority pathogen with rising resistance.",
+      eff:["cftri"],
+      fact:"<b>N. gonorrhoeae:</b> ceftriaxone is the sole reliable first-line (CDC: 500 mg IM single dose). Fluoroquinolones & penicillins are no longer recommended — resistance is a major global threat."},
     {id:"cdiff", abbr:"C.diff", name:"Clostridioides difficile", gram:"anae",
       clue:"<b>Anaerobic</b> gut bug after antibiotics — toxin-mediated colitis.",
-      eff:["vanco","metro"],
-      fact:"<b>C. difficile:</b> oral vancomycin (or fidaxomicin) first-line; metronidazole for non-severe / alternative cases."},
+      eff:["fidax","vanco"],
+      fact:"<b>C. difficile (IDSA/SHEA 2021):</b> fidaxomicin is now PREFERRED over oral vancomycin (fewer recurrences); oral vancomycin is the alternative. Metronidazole only for non-severe disease when neither is available — IV vancomycin does NOT work."},
     {id:"myco", abbr:"Myco", name:"Mycoplasma pneumoniae", gram:"atyp",
       clue:"<b>Atypical — no cell wall.</b> β-lactams are useless here!",
       eff:["azith","doxy"],
@@ -490,28 +520,28 @@
       clue:"<b>Atypical</b> from water / AC systems — hyponatraemia, poor Gram-stain pickup.",
       eff:["azith","cipro"],
       fact:"<b>Legionella:</b> a respiratory fluoroquinolone or azithromycin; β-lactams fail."},
-    {id:"vre", abbr:"VRE", name:"Enterococcus (VRE)", gram:"pos", mdr:true,
+    {id:"vre", abbr:"VRE", name:"Enterococcus faecium (VRE)", gram:"pos", mdr:true,
       clue:"<b>Vancomycin-RESISTANT</b> Enterococcus (vanA) — vancomycin is dead weight here.",
       eff:["line","dapto"],
-      fact:"<b>VRE:</b> linezolid or daptomycin; vancomycin no longer works (vanA/vanB)."},
+      fact:"<b>VRE:</b> linezolid or daptomycin; vancomycin no longer works (vanA/vanB). A GLASS/WHO priority pathogen."},
     {id:"esbl_ec", abbr:"ESBL", name:"E. coli (ESBL)", gram:"neg", mdr:true,
       clue:"<b>ESBL</b> producer — hydrolyses cephalosporins; 3rd-gen cephs & cipro unreliable.",
       eff:["mero"],
-      fact:"<b>ESBL Enterobacterales:</b> a carbapenem (meropenem) is the reliable choice."},
-    {id:"cre_kp", abbr:"CRE", name:"Klebsiella (CRE)", gram:"neg", mdr:true,
-      clue:"<b>Carbapenem-RESISTANT</b> Enterobacterales — even meropenem fails!",
-      eff:["colis"],
-      fact:"<b>CRE:</b> last-line agents such as colistin (or ceftazidime-avibactam). Carbapenems are inactive."},
-    {id:"mdr_ps", abbr:"MDR-Pa", name:"Pseudomonas (MDR)", gram:"neg", mdr:true,
-      clue:"<b>Multidrug-resistant</b> Pseudomonas — anti-pseudomonal β-lactams & cipro fail.",
-      eff:["colis"],
-      fact:"<b>MDR Pseudomonas:</b> may require colistin or a novel β-lactam/β-lactamase-inhibitor combo."}
+      fact:"<b>ESBL Enterobacterales (IDSA):</b> a carbapenem (meropenem/ertapenem) for serious infection; nitrofurantoin or TMP-SMX for simple cystitis."},
+    {id:"cre_kp", abbr:"CRE", name:"Klebsiella (CRE · KPC)", gram:"neg", mdr:true,
+      clue:"<b>Carbapenem-RESISTANT</b> (KPC carbapenemase) — meropenem fails. Treat by enzyme type!",
+      eff:["czavi","colis"],
+      fact:"<b>CRE by carbapenemase (IDSA 2024):</b> KPC → ceftazidime-avibactam or meropenem-vaborbactam; NDM/metallo-β-lactamase → aztreonam-avibactam (ceftazidime-avibactam does NOT cover NDM). Polymyxins are reserved/salvage only."},
+    {id:"mdr_ps", abbr:"DTR-Pa", name:"Pseudomonas (DTR)", gram:"neg", mdr:true,
+      clue:"<b>Difficult-to-treat</b> Pseudomonas — anti-pseudomonal β-lactams, carbapenems & cipro all fail.",
+      eff:["tol","czavi","colis"],
+      fact:"<b>DTR-Pseudomonas (IDSA 2024):</b> ceftolozane-tazobactam is preferred (especially pneumonia); ceftazidime-avibactam or cefiderocol are alternatives. Polymyxins reserved for salvage."}
   ];
   const BUG = {}; PATHO.forEach(p=>BUG[p.id]=p);
 
   const LEVELS = [
     {name:"GRAM-POSITIVE BOOTCAMP", pool:["mssa","spneu","efaec"], count:6, speed:10, gap:1700},
-    {name:"GRAM-NEGATIVE GAUNTLET", pool:["ecoli","kleb","pseud","hflu"], count:8, speed:13, gap:1500},
+    {name:"GRAM-NEGATIVE GAUNTLET", pool:["ecoli","kleb","pseud","hflu","ngono"], count:9, speed:13, gap:1500},
     {name:"RESISTANCE & ATYPICALS", pool:["mrsa","myco","leg","cdiff","nmen"], count:10, speed:16, gap:1300},
     {name:"ESBL EMERGENCY", pool:["esbl_ec","ecoli","kleb","mrsa"], count:11, speed:18, gap:1200},
     {name:"CARBAPENEM CRISIS", pool:["cre_kp","mdr_ps","vre","esbl_ec"], count:12, speed:21, gap:1050},
@@ -544,28 +574,90 @@
     g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime+dur);
     o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+dur);
   }
-  function sZap(){ tone(880,0.08,"square",0.12); setTimeout(()=>tone(1320,0.07,"sawtooth",0.10),40); }
-  function sBoom(){ tone(160,0.18,"triangle",0.22); tone(90,0.28,"sine",0.18); }
-  function sBad(){ tone(140,0.22,"sawtooth",0.20); }
+  // filtered noise burst helper (f1→f2 filter sweep)
+  function noise(start,dur,vol,type,f1,f2,Q){
+    const c=ac(); if(!c) return;
+    const len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const b=c.createBuffer(1,len,c.sampleRate); const d=b.getChannelData(0);
+    for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.2); }
+    const s=c.createBufferSource(); s.buffer=b;
+    const filt=c.createBiquadFilter(); filt.type=type||"lowpass"; if(Q) filt.Q.value=Q;
+    filt.frequency.setValueAtTime(f1||1200,start);
+    if(f2) filt.frequency.exponentialRampToValueAtTime(Math.max(40,f2),start+dur);
+    const g=c.createGain(); g.gain.setValueAtTime(vol,start); g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+    s.connect(filt); filt.connect(g); g.connect(c.destination); s.start(start);
+  }
+  function sZap(){ tone(880,0.07,"square",0.10); setTimeout(()=>tone(1320,0.06,"sawtooth",0.08),35); }
   function sDing(){ tone(660,0.1,"sine",0.18); setTimeout(()=>tone(990,0.16,"sine",0.18),90); }
   function sLife(){ tone(200,0.3,"sawtooth",0.2); }
-  function sArtillery(){
-    if(S.muted) return; const c=ac(); if(!c) return;
-    const t=c.currentTime;
-    // launch boom (low thump)
+
+  // realistic layered explosion: deep boom + blast body + debris crackle
+  function sExplosion(){
+    if(S.muted) return; const c=ac(); if(!c) return; const t=c.currentTime;
     const o=c.createOscillator(), g=c.createGain();
-    o.type="sine"; o.frequency.setValueAtTime(170,t); o.frequency.exponentialRampToValueAtTime(38,t+0.2);
-    g.gain.setValueAtTime(0.55,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.26);
-    // whoosh (noise through a descending band-pass) — missile streaking out
-    const len=Math.floor(c.sampleRate*0.32);
-    const b=c.createBuffer(1,len,c.sampleRate); const d=b.getChannelData(0);
-    for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.1); }
-    const s=c.createBufferSource(); s.buffer=b;
-    const f=c.createBiquadFilter(); f.type="bandpass"; f.Q.value=1.3;
-    f.frequency.setValueAtTime(2000,t); f.frequency.exponentialRampToValueAtTime(280,t+0.3);
-    const ng=c.createGain(); ng.gain.setValueAtTime(0.4,t); ng.gain.exponentialRampToValueAtTime(0.001,t+0.32);
-    s.connect(f); f.connect(ng); ng.connect(c.destination); s.start(t);
+    o.type="sine"; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(42,t+0.35);
+    g.gain.setValueAtTime(0.6,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.42);
+    noise(t,0.35,0.5,"lowpass",3200,220);
+    for(let i=0;i<5;i++) noise(t+0.04+i*0.05,0.05,0.13,"bandpass",1500+Math.random()*2500,null,3);
+  }
+  // cartoon wet splat (funny)
+  function sSplat(){
+    if(S.muted) return; const c=ac(); if(!c) return; const t=c.currentTime;
+    noise(t,0.14,0.42,"lowpass",900,120);
+    const o=c.createOscillator(), g=c.createGain();
+    o.type="sawtooth"; o.frequency.setValueAtTime(420,t); o.frequency.exponentialRampToValueAtTime(70,t+0.16);
+    g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.17);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.18);
+  }
+  // cartoon boing (funny)
+  function sBoing(){
+    if(S.muted) return; const c=ac(); if(!c) return; const t=c.currentTime;
+    const o=c.createOscillator(), g=c.createGain(), lfo=c.createOscillator(), lg=c.createGain();
+    o.type="triangle"; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(130,t+0.3);
+    lfo.type="sine"; lfo.frequency.value=22; lg.gain.value=70; lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.33);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t+0.35); lfo.start(t); lfo.stop(t+0.35);
+  }
+  // kill = explosion + a random comedic topper
+  function sKill(){ sExplosion(); if(Math.random()<0.5) setTimeout(sSplat,60); else setTimeout(sBoing,60); }
+
+  // classic "sad trombone" womp-womp-womp-wooomp (funny failure)
+  function sadTrombone(){
+    if(S.muted) return; const c=ac(); if(!c) return;
+    const notes=[233.08,207.65,185.00,164.81]; let t=c.currentTime+0.02;
+    notes.forEach((f,i)=>{
+      const last=i===notes.length-1, dur=last?0.5:0.22;
+      const o=c.createOscillator(), g=c.createGain(), lfo=c.createOscillator(), lg=c.createGain();
+      o.type="sawtooth"; o.frequency.setValueAtTime(f,t);
+      if(last) o.frequency.exponentialRampToValueAtTime(f*0.84,t+dur);   // bend down at the end
+      lfo.type="sine"; lfo.frequency.value=6; lg.gain.value=4; lfo.connect(lg); lg.connect(o.frequency);
+      const filt=c.createBiquadFilter(); filt.type="lowpass"; filt.frequency.value=1150;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2,t+0.03);
+      g.gain.setValueAtTime(0.2,t+dur-0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(filt); filt.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t+dur+0.03); lfo.start(t); lfo.stop(t+dur+0.03);
+      t += dur + 0.02;
+    });
+  }
+  // comedic descending slide-whistle (patient breakthrough)
+  function sWomp(){
+    if(S.muted) return; const c=ac(); if(!c) return; const t=c.currentTime;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(140,t+0.5);
+    g.gain.setValueAtTime(0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.52);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.54);
+  }
+  // punchy artillery launch: crack + thump + whoosh
+  function sArtillery(){
+    if(S.muted) return; const c=ac(); if(!c) return; const t=c.currentTime;
+    noise(t,0.03,0.5,"highpass",3000,null,1);
+    const o=c.createOscillator(), g=c.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(40,t+0.22);
+    g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.26);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.28);
+    noise(t,0.34,0.3,"bandpass",2200,320,1.3);
   }
 
   // ---- voice cries (offline Web Speech API, no files) ----
@@ -826,7 +918,7 @@
     g.alive=false;
     const rect=germCenter(g);
     boom(rect.x, rect.y, POW[Math.floor(Math.random()*POW.length)], false);
-    burst(rect.x, rect.y); sBoom(); say("Ouch", 0.5, 0.72);
+    burst(rect.x, rect.y); sKill(); say("Ouch", 0.5, 0.72);
     S.combo++;
     const mult=S.combo;
     const pts=(g.data.mdr?150:100)*mult;
@@ -841,7 +933,7 @@
   function wrongHit(g, drugId){
     const rect=germCenter(g);
     boom(rect.x, rect.y, BAD[Math.floor(Math.random()*BAD.length)], true);
-    sBad(); smokerLaugh();
+    sadTrombone(); smokerLaugh();
     S.combo=0;
     g.wrong++;
     if(!g.shielded){ g.shielded=true; g.el.classList.add("shielded"); }
@@ -855,7 +947,7 @@
     g.alive=false;
     S.combo=0;
     S.lives--;
-    sLife(); tauntLaugh();
+    sWomp(); tauntLaugh();
     flashPatient();
     toastFact("💔 <b>"+g.data.name+"</b> reached the patient!");
     g.el.remove();
@@ -1011,8 +1103,7 @@
     if(S.selected){ S.selected.el.classList.remove("selected"); S.selected=null; hideBubble(); clearHintGlow(); }
   });
 
-  $("#creditLine").innerHTML="Built by <b>RPh. Shaikh Hussam Lateef</b> — BS-Pharmacy, PharmD, MSc. Pharmacotherapy &amp; Medicines Management";
-  $("#gateCredit").innerHTML="THI Pharmacy Services • RPh. Shaikh Hussam Lateef";
+  $("#creditLine").innerHTML="<b>AIONESOL</b> | Ask Your Pharmacist";
 
   // ---- scoreboard (offline localStorage, in-memory fallback) ----
   const LB_KEY="mm_scores_v1";
@@ -1056,24 +1147,8 @@
     if(confirm("Clear all saved scores? This cannot be undone.")){ memScores=[]; persistScores(); renderScoreboard(null); }
   });
 
-  // ---- access gate ----
-  const PASS="hussam123";
-  function tryUnlock(){
-    const v=($("#gatePass").value||"").trim();
-    if(v===PASS){
-      ac();                       // prime audio within the unlock gesture
-      $("#gateErr").classList.remove("show");
-      hide("gateScreen");
-      show("startScreen");
-    } else {
-      const card=$("#gateScreen .card");
-      $("#gateErr").classList.add("show");
-      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-      $("#gatePass").value=""; $("#gatePass").focus();
-    }
-  }
-  $("#gateBtn").addEventListener("click",tryUnlock);
-  $("#gatePass").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); tryUnlock(); } });
+  // Open edition — no access control; launch straight to the start screen.
+  show("startScreen");
 
   // keyboard: space pause (ignore while typing)
   window.addEventListener("keydown",e=>{
